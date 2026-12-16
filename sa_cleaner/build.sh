@@ -1,26 +1,18 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+set -euo pipefail
 echo "=========================================="
-echo "   SA Cleaner v2.0 - Advanced Build"
+echo "             SA CLEANER V3"
 echo "=========================================="
-for cmd in cargo x86_64-w64-mingw32-g++; do
-  if ! command -v $cmd &>/dev/null; then echo "[!] Missing: $cmd"; exit 1; fi
+for cmd in cargo rustup x86_64-w64-mingw32-g++ x86_64-w64-mingw32-gcc; do
+  command -v "$cmd" >/dev/null 2>&1 || { echo "[ERROR] Missing required command: $cmd"; exit 1; }
 done
-if ! rustup target list --installed | grep -q "x86_64-pc-windows-gnu"; then
-  rustup target add x86_64-pc-windows-gnu
-fi
+TARGET="x86_64-pc-windows-gnu"
+rustup target list --installed | grep -q "$TARGET" || rustup target add "$TARGET"
 export CC_x86_64_pc_windows_gnu=x86_64-w64-mingw32-gcc
 export CXX_x86_64_pc_windows_gnu=x86_64-w64-mingw32-g++
 export AR_x86_64_pc_windows_gnu=x86_64-w64-mingw32-ar
-export RUSTFLAGS="-C target-feature=+crt-static"
-cargo build --release --target x86_64-pc-windows-gnu
-OUT="target/x86_64-pc-windows-gnu/release/sa_cleaner.exe"
-if [ -f "$OUT" ]; then
-  echo "[+] SUCCESS: $OUT"
-  cp "$OUT" "./sa_cleaner_v2.exe"
-  echo "[+] Copied to: sa_cleaner_v2.exe"
-  ls -lh sa_cleaner_v2.exe
-else
-  echo "[!] Build failed"
-  exit 1
-fi
+cargo build --release --target "$TARGET"
+OUT="target/$TARGET/release/sa_cleaner.exe"
+test -f "$OUT"
+cp "$OUT" ../sa_cleaner.exe
+echo "[SUCCESS] Built and copied: ../sa_cleaner.exe"

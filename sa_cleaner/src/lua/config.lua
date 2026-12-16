@@ -1,4 +1,4 @@
--- SA Cleaner Configuration - By Seif Afandi
+-- SA Cleaner V3 Configuration - By Seif Afandi
 config = {
     safe = {
         working_set = true,

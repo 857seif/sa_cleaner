@@ -1,38 +1,28 @@
 use std::env;
 
 fn main() {
-    let target = env::var("TARGET").unwrap_or_default();
-    let is_win = target.contains("windows");
-
-    let mut b = cc::Build::new();
-    b.cpp(true);
-    b.file("src/cpp/engine.cpp");
-    b.include("src/cpp");
-    b.flag_if_supported("-static-libgcc");
-    b.flag_if_supported("-static-libstdc++");
-    b.flag_if_supported("-static");
-    b.flag_if_supported("-O2");
-    b.define("UNICODE", None);
-    b.define("_UNICODE", None);
-
-    if !is_win {
-        b.target("x86_64-pc-windows-gnu");
-        b.compiler("x86_64-w64-mingw32-g++");
+    let target = env::var("TARGET").expect("Cargo did not provide TARGET");
+    if !target.contains("windows") {
+        panic!("SA Cleaner is a Windows-only application (target: {target})");
     }
 
-    b.compile("sacleaner_cpp");
+    let mut build = cc::Build::new();
+    build.cpp(true).file("src/cpp/engine.cpp").include("src/cpp");
 
-    println!("cargo:rustc-link-lib=advapi32");
-    println!("cargo:rustc-link-lib=kernel32");
-    println!("cargo:rustc-link-lib=gdi32");
-    println!("cargo:rustc-link-lib=user32");
-    println!("cargo:rustc-link-lib=shell32");
-    println!("cargo:rustc-link-lib=psapi");
-    println!("cargo:rustc-link-lib=ole32");
+    if target.contains("windows-gnu") {
+        build.flag_if_supported("-static-libgcc");
+        build.flag_if_supported("-static-libstdc++");
+    }
+    build.compile("sacleaner_cpp");
 
-    println!("cargo:rustc-link-arg=-static-libgcc");
-    println!("cargo:rustc-link-arg=-static-libstdc++");
-    println!("cargo:rustc-link-arg=-static");
+    for lib in ["advapi32", "kernel32", "gdi32", "user32", "shell32", "psapi"] {
+        println!("cargo:rustc-link-lib={lib}");
+    }
+
+    if target.contains("windows-gnu") {
+        println!("cargo:rustc-link-arg=-static-libgcc");
+        println!("cargo:rustc-link-arg=-static-libstdc++");
+    }
 
     println!("cargo:rerun-if-changed=src/cpp/engine.cpp");
     println!("cargo:rerun-if-changed=src/cpp/engine.h");
