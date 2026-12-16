@@ -1,4 +1,4 @@
-# SA Cleaner v2.0
+# SA Cleaner v3.0
 
 Windows memory cleaner. **Rust UI** + **C++ engine** (static lib).  
 Elevated app that purges standby/working-set/cache and optional light disk junk.
