@@ -12,6 +12,7 @@ fn main() {
     if target.contains("windows-gnu") {
         build.flag_if_supported("-static-libgcc");
         build.flag_if_supported("-static-libstdc++");
+        build.cpp_link_stdlib_static(true);
     }
     build.compile("sacleaner_cpp");
 
